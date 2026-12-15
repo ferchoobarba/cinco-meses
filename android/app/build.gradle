@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+// La firma de Fer: viene de los secretos del repositorio (FIRMA_*), nunca del código.
+def jks = System.getenv('FIRMA_JKS_PATH')
+
+android {
+    namespace 'com.cincomeses.proxima'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.cincomeses.proxima'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+    signingConfigs {
+        fer {
+            if (jks) {
+                storeFile file(jks)
+                storePassword System.getenv('FIRMA_CLAVE')
+                keyAlias System.getenv('FIRMA_ALIAS')
+                keyPassword System.getenv('FIRMA_CLAVE_ALIAS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (jks) signingConfig signingConfigs.fer
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

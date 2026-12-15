@@ -1,0 +1,65 @@
+name: App Android (Próxima función)
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/app-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Firma de Fer (desde los secretos del repositorio)
+        env:
+          FIRMA_JKS: ${{ secrets.FIRMA_JKS }}
+        run: |
+          if [ -z "$FIRMA_JKS" ]; then
+            echo "::warning::Aún no están los secretos FIRMA_JKS, FIRMA_CLAVE, FIRMA_ALIAS y FIRMA_CLAVE_ALIAS (Settings > Secrets and variables > Actions). No se compila sin la firma de Fer."
+            exit 0
+          fi
+          echo "$FIRMA_JKS" | base64 -d > "$RUNNER_TEMP/firma.jks"
+          echo "FIRMA_JKS_PATH=$RUNNER_TEMP/firma.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar el APK firmado
+        if: env.FIRMA_JKS_PATH != ''
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          FIRMA_ALIAS: ${{ secrets.FIRMA_ALIAS }}
+          FIRMA_CLAVE_ALIAS: ${{ secrets.FIRMA_CLAVE_ALIAS }}
+        run: |
+          gradle -p android assembleRelease --no-daemon
+          cp android/app/build/outputs/apk/release/app-release.apk ProximaFuncion.apk
+
+      - uses: actions/upload-artifact@v4
+        if: env.FIRMA_JKS_PATH != ''
+        with:
+          name: ProximaFuncion
+          path: ProximaFuncion.apk
+
+      - name: Publicar el enlace de descarga
+        if: env.FIRMA_JKS_PATH != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-proxima-funcion
+          name: "Próxima función · app de Android"
+          body: "Descarga ProximaFuncion.apk, ábrelo en el teléfono e instálalo. Luego toca «Agregar widget a mi pantalla»."
+          prerelease: true
+          make_latest: false
+          target_commitish: ${{ github.sha }}
+          files: ProximaFuncion.apk

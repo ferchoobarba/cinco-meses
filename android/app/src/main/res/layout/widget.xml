@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="@drawable/fondo"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.58"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Próxima función"
+            android:textColor="@color/oro"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:fontFamily="serif"
+            android:maxLines="1" />
+
+        <ImageView
+            android:id="@+id/ruta"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Ruta de Santa Cruz a Tunja" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="true">
+
+            <TextView
+                android:id="@+id/dias"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="48"
+                android:textColor="@color/crema"
+                android:textSize="44sp"
+                android:textStyle="bold"
+                android:fontFamily="serif"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+
+            <TextView
+                android:id="@+id/unidad"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="días"
+                android:textColor="@color/oro"
+                android:textSize="15sp"
+                android:fontFamily="serif"
+                android:maxLines="1" />
+        </LinearLayout>
+
+        <Chronometer
+            android:id="@+id/reloj"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/crema"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:fontFamily="serif" />
+
+        <TextView
+            android:id="@+id/etiqueta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="horas · min · seg"
+            android:textColor="@color/suave"
+            android:textSize="12sp"
+            android:fontFamily="serif"
+            android:maxLines="1" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/foto"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.42"
+        android:layout_marginStart="14dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Nuestra foto" />
+</LinearLayout>

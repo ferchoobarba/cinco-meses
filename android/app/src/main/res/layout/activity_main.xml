@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="nuestros"
+            android:textColor="@color/oro"
+            android:textSize="20sp"
+            android:textStyle="italic"
+            android:fontFamily="serif" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cinco meses"
+            android:textColor="@color/crema"
+            android:textSize="46sp"
+            android:fontFamily="serif"
+            android:includeFontPadding="false" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Del Llano a la Sierra"
+            android:textColor="@color/suave"
+            android:textSize="16sp"
+            android:textStyle="italic"
+            android:fontFamily="serif" />
+
+        <ImageView
+            android:id="@+id/ruta"
+            android:layout_width="match_parent"
+            android:layout_height="110dp"
+            android:layout_marginTop="28dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Ruta de Santa Cruz a Tunja" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Santa Cruz" android:textColor="@color/suave" android:textSize="14sp" android:fontFamily="serif" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="2.824 km" android:textColor="@color/oro" android:textSize="14sp" android:fontFamily="serif" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:gravity="end" android:text="Tunja" android:textColor="@color/suave" android:textSize="14sp" android:fontFamily="serif" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="PRÓXIMA FUNCIÓN · 1 DE FEBRERO"
+            android:textColor="@color/oro"
+            android:textSize="13sp"
+            android:letterSpacing="0.15"
+            android:fontFamily="serif" />
+
+        <TextView
+            android:id="@+id/dias"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="48"
+            android:textColor="@color/crema"
+            android:textSize="96sp"
+            android:textStyle="bold"
+            android:fontFamily="serif"
+            android:includeFontPadding="false" />
+
+        <TextView
+            android:id="@+id/unidad"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="días para verte"
+            android:textColor="@color/oro"
+            android:textSize="18sp"
+            android:fontFamily="serif" />
+
+        <TextView
+            android:id="@+id/reloj"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="00 : 00 : 00"
+            android:textColor="@color/crema"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:fontFamily="serif"
+            android:fontFeatureSettings="tnum" />
+
+        <TextView
+            android:id="@+id/etiqueta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="horas · min · seg"
+            android:textColor="@color/suave"
+            android:textSize="13sp"
+            android:fontFamily="serif" />
+
+        <ProgressBar
+            android:id="@+id/barra"
+            style="@android:style/Widget.Material.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:max="1000"
+            android:progressTint="@color/oro"
+            android:progressBackgroundTint="@color/oro" />
+
+        <TextView
+            android:id="@+id/pct"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/suave"
+            android:textSize="13sp"
+            android:fontFamily="serif" />
+
+        <ImageView
+            android:id="@+id/foto"
+            android:layout_width="match_parent"
+            android:layout_height="380dp"
+            android:layout_marginTop="28dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Nuestra foto" />
+
+        <TextView
+            android:id="@+id/lugar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/suave"
+            android:textSize="14sp"
+            android:textStyle="italic"
+            android:fontFamily="serif" />
+
+        <Button
+            android:id="@+id/agregar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="32dp"
+            android:background="@drawable/boton"
+            android:stateListAnimator="@null"
+            android:text="Agregar widget a mi pantalla"
+            android:textAllCaps="false"
+            android:textColor="@color/noche"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:fontFamily="serif" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="O mantén presionada tu pantalla de inicio → Widgets → Próxima función"
+            android:textColor="@color/suave"
+            android:textSize="13sp"
+            android:fontFamily="serif" />
+    </LinearLayout>
+</ScrollView>
