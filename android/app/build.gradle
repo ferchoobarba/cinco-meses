@@ -10,8 +10,10 @@ android {
         applicationId 'com.cincomeses.proxima'
         minSdk 26
         targetSdk 34
-        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+        // Cada versión de GitHub es mayor que la anterior (100 + número de compilación), para instalarse encima.
+        def codigo = (System.getenv('VERSION_CODE') ?: ((System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger() + 100).toString()).toInteger()
+        versionCode codigo
+        versionName "1.${codigo}"
     }
     signingConfigs {
         fer {

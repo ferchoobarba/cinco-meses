@@ -169,7 +169,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="O mantén presionada tu pantalla de inicio → Widgets → Próxima función"
+            android:text="O mantén presionada tu pantalla de inicio → Widgets → Un día menos"
             android:textColor="@color/suave"
             android:textSize="13sp"
             android:fontFamily="serif" />

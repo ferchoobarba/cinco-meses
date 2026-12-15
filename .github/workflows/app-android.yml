@@ -1,4 +1,4 @@
-name: App Android (Próxima función)
+name: App Android (Un día menos)
 
 on:
   push:
@@ -44,22 +44,22 @@ jobs:
           FIRMA_CLAVE_ALIAS: ${{ secrets.FIRMA_CLAVE_ALIAS }}
         run: |
           gradle -p android assembleRelease --no-daemon
-          cp android/app/build/outputs/apk/release/app-release.apk ProximaFuncion.apk
+          cp android/app/build/outputs/apk/release/app-release.apk UnDiaMenos.apk
 
       - uses: actions/upload-artifact@v4
         if: env.FIRMA_JKS_PATH != ''
         with:
-          name: ProximaFuncion
-          path: ProximaFuncion.apk
+          name: UnDiaMenos
+          path: UnDiaMenos.apk
 
       - name: Publicar el enlace de descarga
         if: env.FIRMA_JKS_PATH != ''
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-proxima-funcion
-          name: "Próxima función · app de Android"
-          body: "Descarga ProximaFuncion.apk, ábrelo en el teléfono e instálalo. Luego toca «Agregar widget a mi pantalla»."
+          tag_name: app-un-dia-menos
+          name: "Un día menos · app de Android"
+          body: "Descarga UnDiaMenos.apk, ábrelo en el teléfono e instálalo. Luego toca «Agregar widget a mi pantalla»."
           prerelease: true
           make_latest: false
           target_commitish: ${{ github.sha }}
-          files: ProximaFuncion.apk
+          files: UnDiaMenos.apk

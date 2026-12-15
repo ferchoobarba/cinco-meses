@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
             if (mgr != null && mgr.isRequestPinAppWidgetSupported()) {
                 mgr.requestPinAppWidget(new ComponentName(this, ProximaWidget.class), null, null);
             } else {
-                Toast.makeText(this, "Mantén presionada tu pantalla de inicio → Widgets → Próxima función", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Mantén presionada tu pantalla de inicio → Widgets → Un día menos", Toast.LENGTH_LONG).show();
             }
         });
     }
