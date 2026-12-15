@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.cincomeses.proxima.CieloView
+        android:id="@+id/cielo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+<ScrollView
     android:id="@+id/scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:overScrollMode="never"
+    android:scrollbars="none"
     android:fillViewport="true">
 
     <LinearLayout
@@ -16,56 +27,81 @@
         android:paddingTop="44dp"
         android:paddingBottom="36dp">
 
-        <!-- Cabecera -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal">
-            <TextView
-                android:layout_width="wrap_content"
+        <!-- Cabecera: el corazón va encima, con cielo para sus corazoncitos -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="nuestros"
-                android:textColor="@color/oro"
-                android:textSize="20sp"
-                android:textStyle="italic"
-                android:fontFamily="serif" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Cinco meses"
-                android:textColor="@color/crema"
-                android:textSize="46sp"
-                android:fontFamily="serif"
-                android:includeFontPadding="false" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Del Llano a la Sierra"
-                android:textColor="@color/suave"
-                android:textSize="16sp"
-                android:textStyle="italic"
-                android:fontFamily="serif" />
-            <TextView
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="nuestros"
+                    android:textColor="@color/oro"
+                    android:textSize="20sp"
+                    android:textStyle="italic"
+                    android:letterSpacing="0.06"
+                    android:fontFamily="serif" />
+                <TextView
+                    android:id="@+id/titulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cinco meses"
+                    android:textColor="@color/crema"
+                    android:textSize="50sp"
+                    android:fontFamily="serif"
+                    android:shadowColor="#66D4AD62"
+                    android:shadowRadius="24"
+                    android:includeFontPadding="false" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Del Llano a la Sierra"
+                    android:textColor="@color/suave"
+                    android:textSize="16sp"
+                    android:textStyle="italic"
+                    android:letterSpacing="0.04"
+                    android:fontFamily="serif" />
+                <Space
+                    android:layout_width="1dp"
+                    android:layout_height="108dp" />
+            </LinearLayout>
+
+            <com.cincomeses.proxima.CorazonView
                 android:id="@+id/corazon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="♥"
-                android:textColor="@color/rosa"
-                android:textSize="22sp" />
-        </LinearLayout>
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Corazón: tócalo" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/mensaje"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/crema"
+            android:alpha="0.85"
+            android:textSize="15sp"
+            android:textStyle="italic"
+            android:lineSpacingMultiplier="1.15"
+            android:fontFamily="serif" />
 
         <!-- La cuenta -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:id="@+id/tarjeta"
+            android:layout_marginTop="22dp"
             android:orientation="vertical"
             android:gravity="center_horizontal"
-            android:background="@drawable/tarjeta"
-            android:padding="20dp">
+            android:padding="22dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -102,8 +138,10 @@
                 android:layout_marginTop="18dp"
                 android:text="0"
                 android:textColor="@color/crema"
-                android:textSize="92sp"
+                android:textSize="96sp"
                 android:textStyle="bold"
+                android:shadowColor="#80D4AD62"
+                android:shadowRadius="36"
                 android:fontFamily="serif"
                 android:fontFeatureSettings="tnum"
                 android:includeFontPadding="false" />
@@ -118,17 +156,11 @@
                 android:textStyle="italic"
                 android:fontFamily="serif" />
 
-            <TextView
+            <com.cincomeses.proxima.RelojView
                 android:id="@+id/reloj"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="00 : 00 : 00"
-                android:textColor="@color/crema"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:fontFamily="serif"
-                android:fontFeatureSettings="tnum" />
+                android:layout_marginTop="14dp" />
 
             <TextView
                 android:id="@+id/etiqueta"
@@ -139,14 +171,11 @@
                 android:textSize="13sp"
                 android:fontFamily="serif" />
 
-            <ProgressBar
+            <com.cincomeses.proxima.BarraView
                 android:id="@+id/barra"
-                style="@android:style/Widget.Material.ProgressBar.Horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:max="1000"
-                android:progressTint="@color/oro" />
+                android:layout_marginTop="16dp" />
 
             <TextView
                 android:id="@+id/pct"
@@ -158,32 +187,90 @@
                 android:fontFamily="serif" />
         </LinearLayout>
 
+        <!-- Nuestros números -->
+        <LinearLayout
+            android:id="@+id/numeros"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal"
+            android:background="@drawable/tarjeta"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:id="@+id/lejos" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="0" android:textColor="@color/crema" android:textSize="22sp" android:textStyle="bold" android:fontFamily="serif" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="días lejos" android:textColor="@color/suave" android:textSize="12sp" android:fontFamily="serif" />
+            </LinearLayout>
+            <View android:layout_width="1dp" android:layout_height="match_parent" android:background="#33D4AD62" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:id="@+id/km" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="0" android:textColor="@color/crema" android:textSize="22sp" android:textStyle="bold" android:fontFamily="serif" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="km entre tú y yo" android:textColor="@color/suave" android:textSize="12sp" android:fontFamily="serif" />
+            </LinearLayout>
+            <View android:layout_width="1dp" android:layout_height="match_parent" android:background="#33D4AD62" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:id="@+id/latidos" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="0" android:textColor="@color/crema" android:textSize="22sp" android:textStyle="bold" android:fontFamily="serif" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="latidos esperando" android:textColor="@color/suave" android:textSize="12sp" android:fontFamily="serif" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- La foto del momento -->
         <LinearLayout
             android:id="@+id/momento"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="34dp"
             android:orientation="vertical"
             android:gravity="center_horizontal">
 
-            <ImageView
-                android:id="@+id/foto"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="NUESTRO MOMENTO"
+                android:textColor="@color/oro"
+                android:textSize="12sp"
+                android:letterSpacing="0.2"
+                android:fontFamily="serif" />
+
+            <FrameLayout
+                android:id="@+id/marco"
                 android:layout_width="match_parent"
-                android:layout_height="430dp"
-                android:scaleType="fitCenter"
-                android:contentDescription="Nuestra foto" />
+                android:layout_height="320dp"
+                android:layout_marginTop="10dp"
+                android:contentDescription="Nuestra foto: toca o desliza para cambiarla">
+                <ImageView
+                    android:id="@+id/fotoA"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitCenter"
+                    android:importantForAccessibility="no" />
+                <ImageView
+                    android:id="@+id/fotoB"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitCenter"
+                    android:alpha="0"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/frase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center"
-                android:minLines="3"
+                android:minLines="2"
                 android:lineSpacingMultiplier="1.2"
                 android:textColor="@color/crema"
-                android:textSize="18sp"
+                android:textSize="19sp"
                 android:textStyle="italic"
                 android:fontFamily="serif" />
 
@@ -194,6 +281,16 @@
                 android:layout_marginTop="8dp"
                 android:textColor="@color/oro"
                 android:textSize="14sp"
+                android:fontFamily="serif" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="toca o desliza para ver otra"
+                android:textColor="@color/suave"
+                android:alpha="0.6"
+                android:textSize="11sp"
                 android:fontFamily="serif" />
         </LinearLayout>
 
@@ -281,10 +378,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
             android:gravity="center"
-            android:text="Una historia protagonizada por Fiho y Fer"
+            android:text="Una historia protagonizada por Fiho y Fer  ♥"
             android:textColor="@color/suave"
             android:textSize="13sp"
             android:textStyle="italic"
             android:fontFamily="serif" />
     </LinearLayout>
 </ScrollView>
+</FrameLayout>

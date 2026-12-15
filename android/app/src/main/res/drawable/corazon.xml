@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Corazón rojo con degradado carmesí y un brillo, para el widget. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="28dp" android:height="28dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M50,50 m-50,0 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="50" android:centerY="50" android:gradientRadius="50"
+                android:startColor="#66FF2D55" android:endColor="#00FF2D55" />
+        </aapt:attr>
+    </path>
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.66" android:scaleY="0.66">
+        <path android:pathData="M50.00,29.38 L50.03,28.95 L50.23,27.71 L50.76,25.77 L51.76,23.29 L53.32,20.51 L55.50,17.66 L58.30,15.01 L61.69,12.79 L65.56,11.21 L69.78,10.41 L74.19,10.50 L78.58,11.50 L82.76,13.39 L86.51,16.08 L89.65,19.45 L92.02,23.35 L93.50,27.63 L94.00,32.12 L93.50,36.71 L92.02,41.27 L89.65,45.73 L86.51,50.06 L82.76,54.23 L78.58,58.25 L74.19,62.13 L69.78,65.90 L65.56,69.54 L61.69,73.06 L58.30,76.43 L55.50,79.59 L53.32,82.46 L51.76,84.98 L50.76,87.05 L50.23,88.60 L50.03,89.55 L50.00,89.88 L49.97,89.55 L49.77,88.60 L49.24,87.05 L48.24,84.98 L46.68,82.46 L44.50,79.59 L41.70,76.43 L38.31,73.06 L34.44,69.54 L30.22,65.90 L25.81,62.13 L21.42,58.25 L17.24,54.23 L13.49,50.06 L10.35,45.73 L7.98,41.27 L6.50,36.71 L6.00,32.13 L6.50,27.63 L7.98,23.35 L10.35,19.45 L13.49,16.08 L17.24,13.39 L21.42,11.50 L25.81,10.50 L30.22,10.41 L34.44,11.21 L38.31,12.79 L41.70,15.01 L44.50,17.66 L46.68,20.51 L48.24,23.29 L49.24,25.77 L49.77,27.71 L49.97,28.95 L50.00,29.38 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="38" android:centerY="34" android:gradientRadius="66">
+                    <item android:offset="0" android:color="#FFFF3B5C" />
+                    <item android:offset="0.5" android:color="#FFE0103E" />
+                    <item android:offset="1" android:color="#FF8E0A2B" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <group android:rotation="-28" android:pivotX="30" android:pivotY="32">
+            <path android:fillColor="#66FFFFFF" android:pathData="M22,32 a9,5 0 1,0 18,0 a9,5 0 1,0 -18,0 Z" />
+        </group>
+    </group>
+</vector>

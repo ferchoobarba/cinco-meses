@@ -48,55 +48,68 @@ final class Cuenta {
     static int indiceFoto(long ahora, int total) { return (int) (Math.floorDiv(ahora, MEDIA_HORA) % Math.max(1, total)); }
     static long proximaMediaHora(long ahora) { return (Math.floorDiv(ahora, MEDIA_HORA) + 1) * MEDIA_HORA + 1000; }
 
-    // ── La ruta, en unidades de 300 x 100 ──
-    private static final float[] A = { 16, 84 }, B = { 150, -14 }, C = { 284, 84 };
+    // ── La ruta, en unidades de 300 de ancho por `alto` (100 en la app, más plana en el widget) ──
     private static final float[][] AVION = { {0,-10},{1.6f,-8},{1.6f,-3},{10,2},{10,4},{1.6f,1.5f},{1.6f,6},{4.5f,8.5f},{4.5f,10},{0,9},
             {-4.5f,10},{-4.5f,8.5f},{-1.6f,6},{-1.6f,1.5f},{-10,4},{-10,2},{-1.6f,-3},{-1.6f,-8} };
 
-    private static float q(float t, int i) { return (1 - t) * (1 - t) * A[i] + 2 * (1 - t) * t * B[i] + t * t * C[i]; }
+    private static float q(float t, float a, float b, float c) { return (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c; }
 
-    /** Dibuja la ruta: el arco punteado, el tramo hecho en oro y el avión. `pulso` (0 a 1) agranda el halo del avión. */
-    static void dibujarRuta(Canvas c, float hecho, float pulso) {
+    static void dibujarRuta(Canvas c, float hecho, float pulso) { dibujarRuta(c, hecho, pulso, 100, 0); }
+
+    /**
+     * Dibuja la ruta: el arco punteado, el tramo hecho en oro con su resplandor, Santa Cruz y Tunja titilando
+     * y el avión. `pulso` (0 a 1) agranda el halo; `vaiven` mece el avión arriba y abajo.
+     */
+    static void dibujarRuta(Canvas c, float hecho, float pulso, float alto, float vaiven) {
+        float ax = 16, ay = alto - 16, bx = 150, by = -alto * 0.14f, cx = 284, cy = alto - 16;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setColor(ORO);
 
         Path arco = new Path();
-        arco.moveTo(A[0], A[1]);
-        arco.quadTo(B[0], B[1], C[0], C[1]);
+        arco.moveTo(ax, ay);
+        arco.quadTo(bx, by, cx, cy);
         p.setAlpha(115);
         p.setStrokeWidth(1.5f);
-        p.setPathEffect(new DashPathEffect(new float[] { 2, 7 }, 0));
+        p.setPathEffect(new DashPathEffect(new float[] { 2, 7 }, -pulso * 9));
         c.drawPath(arco, p);
         p.setPathEffect(null);
 
         if (hecho > 0) {
             Path recorrido = new Path();
-            recorrido.moveTo(A[0], A[1]);
-            for (int i = 1; i <= 40; i++) { float t = hecho * i / 40f; recorrido.lineTo(q(t, 0), q(t, 1)); }
-            p.setAlpha(255);
-            p.setStrokeWidth(2.5f);
+            recorrido.moveTo(ax, ay);
+            for (int i = 1; i <= 48; i++) { float t = hecho * i / 48f; recorrido.lineTo(q(t, ax, bx, cx), q(t, ay, by, cy)); }
+            p.setAlpha(45);
+            p.setStrokeWidth(7f);
             c.drawPath(recorrido, p);
+            p.setShader(new android.graphics.LinearGradient(ax, 0, q(hecho, ax, bx, cx), 0, 0x99D4AD62, 0xFFF4DA9A, android.graphics.Shader.TileMode.CLAMP));
+            p.setAlpha(255);
+            p.setStrokeWidth(2.6f);
+            c.drawPath(recorrido, p);
+            p.setShader(null);
         }
 
         Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
-        for (float[] punto : new float[][] { A, C }) {
-            f.setColor(ORO);
-            c.drawCircle(punto[0], punto[1], 4.5f, f);
+        float[][] puntos = { { ax, ay }, { cx, cy } };
+        for (int k = 0; k < 2; k++) {
+            float onda = (pulso + k * 0.5f) % 1f;
+            p.setColor(ORO);
             p.setStrokeWidth(1);
-            p.setAlpha(100);
-            c.drawCircle(punto[0], punto[1], 10, p);
+            p.setAlpha(Math.round(150 * (1 - onda)));
+            c.drawCircle(puntos[k][0], puntos[k][1], 5 + 10 * onda, p);
+            f.setColor(k == 1 ? Corazon.ROJO : ORO);
+            c.drawCircle(puntos[k][0], puntos[k][1], 4.5f, f);
         }
 
-        float px = q(hecho, 0), py = q(hecho, 1);
-        f.setColor(ORO); f.setAlpha(Math.round(40 * (1 - pulso))); c.drawCircle(px, py, 20 + 14 * pulso, f);
-        f.setAlpha(56); c.drawCircle(px, py, 19, f);
+        float px = q(hecho, ax, bx, cx), py = q(hecho, ay, by, cy) + vaiven;
+        f.setColor(ORO); f.setAlpha(Math.round(46 * (1 - pulso))); c.drawCircle(px, py, 20 + 14 * pulso, f);
+        f.setAlpha(60); c.drawCircle(px, py, 19, f);
         f.setColor(NOCHE); f.setAlpha(255); c.drawCircle(px, py, 15, f);
-        p.setAlpha(255); p.setStrokeWidth(1.2f); c.drawCircle(px, py, 15, p);
+        p.setColor(ORO); p.setAlpha(255); p.setStrokeWidth(1.2f); c.drawCircle(px, py, 15, p);
 
-        float dx = 2 * (1 - hecho) * (B[0] - A[0]) + 2 * hecho * (C[0] - B[0]);
-        float dy = 2 * (1 - hecho) * (B[1] - A[1]) + 2 * hecho * (C[1] - B[1]);
+        float dx = 2 * (1 - hecho) * (bx - ax) + 2 * hecho * (cx - bx);
+        float dy = 2 * (1 - hecho) * (by - ay) + 2 * hecho * (cy - by);
         Path avion = new Path();
         for (int i = 0; i < AVION.length; i++) {
             float x = AVION[i][0] * 1.15f, y = AVION[i][1] * 1.15f;
@@ -105,18 +118,20 @@ final class Cuenta {
         avion.close();
         c.save();
         c.translate(px, py);
-        c.rotate((float) Math.toDegrees(Math.atan2(dy, dx)) + 90);
+        c.rotate((float) Math.toDegrees(Math.atan2(dy, dx)) + 90 + vaiven * 2);
         f.setColor(CREMA);
         c.drawPath(avion, f);
         c.restore();
     }
 
-    static Bitmap ruta(float hecho, int ancho) {
+    static Bitmap ruta(float hecho, int ancho) { return ruta(hecho, ancho, 100); }
+
+    static Bitmap ruta(float hecho, int ancho, float alto) {
         float k = ancho / 300f;
-        Bitmap bmp = Bitmap.createBitmap(ancho, Math.round(100 * k), Bitmap.Config.ARGB_8888);
+        Bitmap bmp = Bitmap.createBitmap(ancho, Math.round(alto * k), Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         c.scale(k, k);
-        dibujarRuta(c, hecho, 0.4f);
+        dibujarRuta(c, hecho, 0.4f, alto, 0);
         return bmp;
     }
 
@@ -131,7 +146,7 @@ final class Cuenta {
         float fw = w + 2 * borde, fh = h + borde + pie;
 
         double rad = Math.toRadians(Math.abs(giro));
-        float sombra = borde * 1.4f;
+        float sombra = borde * 1.9f;
         int bw = (int) Math.ceil(fw * Math.cos(rad) + fh * Math.sin(rad) + 2 * sombra);
         int bh = (int) Math.ceil(fw * Math.sin(rad) + fh * Math.cos(rad) + 2 * sombra);
         Bitmap bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
@@ -142,7 +157,7 @@ final class Cuenta {
 
         Paint marco = new Paint(Paint.ANTI_ALIAS_FLAG);
         marco.setColor(MARCO);
-        marco.setShadowLayer(sombra * 0.8f, 0, sombra * 0.35f, 0x66000000);
+        marco.setShadowLayer(sombra * 0.6f, 0, sombra * 0.35f, 0x66000000);
         c.drawRoundRect(new RectF(0, 0, fw, fh), radio * 2, radio * 2, marco);
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -159,7 +174,18 @@ final class Cuenta {
         t.setTextSize(pie * 0.42f);
         t.setTextAlign(Paint.Align.CENTER);
         CharSequence nota = TextUtils.ellipsize(foto.nota, t, fw - 2 * borde, TextUtils.TruncateAt.END);
-        c.drawText(nota.toString(), fw / 2f, borde + h + pie * 0.62f, t);
+        float yTexto = borde + h + pie * 0.62f;
+        c.drawText(nota.toString(), fw / 2f, yTexto, t);
+        Corazon.dibujar(c, fw / 2f + t.measureText(nota.toString()) / 2f + pie * 0.3f, yTexto - pie * 0.13f, pie * 0.3f, 230, true, new Paint(Paint.ANTI_ALIAS_FLAG));
+
+        // Un pedacito de cinta arriba, como pegada en un álbum.
+        Paint cinta = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cinta.setColor(0x99EFE0C4);
+        c.save();
+        c.rotate(-giro * 1.6f - 3, fw / 2f, 0);
+        float cw = Math.min(fw * 0.3f, borde * 9), ch = borde * 1.9f;
+        c.drawRect(fw / 2f - cw / 2f, -ch * 0.55f, fw / 2f + cw / 2f, ch * 0.45f, cinta);
+        c.restore();
         original.recycle();
         return bmp;
     }

@@ -7,19 +7,33 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.List;
 
-/** El widget: la ruta y la cuenta a la izquierda, la foto como polaroid a la derecha. Se renueva cada media hora. */
+/**
+ * El widget. En 4x2, la cuenta a la izquierda y las polaroids pasando a la derecha; más alto, las fotos grandes
+ * arriba y la cuenta abajo. El corazón late, las fotos cambian solas con una animación y todo se renueva cada media hora.
+ */
 public class ProximaWidget extends AppWidgetProvider {
     static final String TICK = "com.cincomeses.proxima.TICK";
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
         actualizar(ctx);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager mgr, int id, Bundle opciones) {
+        mgr.updateAppWidget(id, vista(ctx, System.currentTimeMillis(), esAlto(opciones)));
+    }
+
+    /** Alto a partir de unas tres filas de la pantalla de inicio. */
+    private static boolean esAlto(Bundle o) {
+        return o != null && o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) >= 230;
     }
 
     @Override
@@ -39,7 +53,7 @@ public class ProximaWidget extends AppWidgetProvider {
         int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, ProximaWidget.class));
         if (ids.length == 0) return;
         long ahora = System.currentTimeMillis();
-        mgr.updateAppWidget(ids, vista(ctx, ahora));
+        for (int id : ids) mgr.updateAppWidget(id, vista(ctx, ahora, esAlto(mgr.getAppWidgetOptions(id))));
         ctx.getSystemService(AlarmManager.class).setWindow(AlarmManager.RTC, Cuenta.proximaMediaHora(ahora), 60_000, alarma(ctx));
     }
 
@@ -48,15 +62,22 @@ public class ProximaWidget extends AppWidgetProvider {
         return PendingIntent.getBroadcast(ctx, 1, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    private static RemoteViews vista(Context ctx, long ahora) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget);
-        v.setImageViewBitmap(R.id.ruta, Cuenta.ruta(Cuenta.avance(ahora), 480));
+    private static RemoteViews vista(Context ctx, long ahora, boolean alto) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), alto ? R.layout.widget_alto : R.layout.widget);
+        v.setImageViewBitmap(R.id.ruta, Cuenta.ruta(Cuenta.avance(ahora), alto ? 600 : 480, alto ? 64 : 76));
 
+        // Varias polaroids que el widget va pasando solo; cada media hora empieza por otra.
         List<Fotos.Foto> fotos = Fotos.todas(ctx);
-        int i = Cuenta.indiceFoto(ahora, fotos.size());
-        Fotos.Foto f = fotos.get(i);
-        v.setImageViewBitmap(R.id.foto, Cuenta.polaroid(ctx, f, 440, Cuenta.giroDe(i)));
-        v.setContentDescription(R.id.foto, "Foto: " + f.nota);
+        int primera = Cuenta.indiceFoto(ahora, fotos.size()), cuantas = Math.min(fotos.size(), alto ? 3 : 4);
+        v.removeAllViews(R.id.fotos);
+        for (int k = 0; k < cuantas; k++) {
+            int i = (primera + k) % fotos.size();
+            Fotos.Foto f = fotos.get(i);
+            RemoteViews hijo = new RemoteViews(ctx.getPackageName(), R.layout.widget_foto);
+            hijo.setImageViewBitmap(R.id.foto_hijo, Cuenta.polaroid(ctx, f, alto ? 560 : 400, Cuenta.giroDe(i)));
+            hijo.setContentDescription(R.id.foto_hijo, "Foto: " + f.nota);
+            v.addView(R.id.fotos, hijo);
+        }
 
         if (Cuenta.contando(ahora)) {
             long d = Cuenta.dias(ahora);

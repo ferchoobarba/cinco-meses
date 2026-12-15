@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Widget de 4x2: la cuenta a la izquierda, las polaroids pasando a la derecha. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:background="@drawable/fondo"
-    android:padding="16dp">
+    android:paddingStart="16dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.58"
+        android:layout_weight="0.56"
         android:orientation="vertical">
 
         <LinearLayout
@@ -20,23 +24,30 @@
             android:gravity="center_vertical">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="Próxima función"
                 android:textColor="@color/oro"
                 android:textSize="13sp"
                 android:textStyle="bold"
+                android:letterSpacing="0.03"
                 android:fontFamily="serif"
                 android:maxLines="1"
                 android:ellipsize="end" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="♥"
-                android:textColor="@color/rosa"
-                android:textSize="13sp" />
+            <ViewFlipper
+                android:id="@+id/latido"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="2dp"
+                android:autoStart="true"
+                android:flipInterval="1250"
+                android:inAnimation="@anim/latido">
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:src="@drawable/corazon" android:contentDescription="Corazón" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:src="@drawable/corazon" android:importantForAccessibility="no" />
+            </ViewFlipper>
         </LinearLayout>
 
         <ImageView
@@ -44,8 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="2dp"
             android:scaleType="fitCenter"
             android:contentDescription="Ruta de Santa Cruz a Tunja" />
 
@@ -61,9 +71,11 @@
                 android:layout_height="wrap_content"
                 android:text="48"
                 android:textColor="@color/crema"
-                android:textSize="44sp"
+                android:textSize="42sp"
                 android:textStyle="bold"
                 android:fontFamily="serif"
+                android:shadowColor="#80D4AD62"
+                android:shadowRadius="18"
                 android:includeFontPadding="false"
                 android:maxLines="1" />
 
@@ -75,6 +87,7 @@
                 android:text="días"
                 android:textColor="@color/oro"
                 android:textSize="15sp"
+                android:textStyle="italic"
                 android:fontFamily="serif"
                 android:maxLines="1" />
         </LinearLayout>
@@ -94,17 +107,20 @@
             android:layout_height="wrap_content"
             android:text="horas · min · seg"
             android:textColor="@color/suave"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:fontFamily="serif"
             android:maxLines="1" />
     </LinearLayout>
 
-    <ImageView
-        android:id="@+id/foto"
+    <ViewFlipper
+        android:id="@+id/fotos"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.42"
-        android:layout_marginStart="10dp"
-        android:scaleType="fitCenter"
-        android:contentDescription="Nuestra foto" />
+        android:layout_weight="0.44"
+        android:layout_marginStart="6dp"
+        android:autoStart="true"
+        android:flipInterval="9000"
+        android:measureAllChildren="false"
+        android:inAnimation="@anim/foto_entra"
+        android:outAnimation="@anim/foto_sale" />
 </LinearLayout>

@@ -48,7 +48,8 @@ public class RutaView extends View {
         c.save();
         c.translate((getWidth() - 300 * k) / 2f, (getHeight() - 100 * k) / 2f);
         c.scale(k, k);
-        Cuenta.dibujarRuta(c, hecho, pulso);
+        float vaiven = (float) Math.sin(System.currentTimeMillis() / 700.0) * 2.5f;
+        Cuenta.dibujarRuta(c, hecho, pulso, 100, vaiven);
         c.restore();
     }
 }
