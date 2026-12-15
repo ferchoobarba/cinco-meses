@@ -2,21 +2,22 @@ package com.cincomeses.proxima;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
-import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.text.TextUtils;
+import android.text.TextPaint;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
-/** Todo lo que se cuenta y se dibuja: la fecha del reencuentro, la ruta con el avión y la foto en su marco. */
+/** Todo lo que se cuenta y se dibuja: la fecha del reencuentro, la ruta con el avión y la foto como polaroid. */
 final class Cuenta {
     static final long META = Instant.parse("2027-02-01T05:00:00Z").toEpochMilli();    // 1 feb 2027, 00:00 en Colombia
     static final long SALIDA = Instant.parse("2026-06-24T16:00:00Z").toEpochMilli();  // 24 jun 2026, 11:00 en Tunja
@@ -24,12 +25,7 @@ final class Cuenta {
     static final ZoneId BOGOTA = ZoneId.of("America/Bogota");
     static final LocalDate DIA_META = LocalDate.of(2027, 2, 1);
 
-    static final int[] FOTOS = { R.drawable.foto_1, R.drawable.foto_2, R.drawable.foto_3, R.drawable.foto_4, R.drawable.foto_5,
-            R.drawable.foto_6, R.drawable.foto_7, R.drawable.foto_8, R.drawable.foto_9 };
-    static final String[] LUGARES = { "Tunja, Boyacá", "Tunja, Boyacá", "De viaje", "Puente de Boyacá", "De viaje",
-            "Lago de Tota, Boyacá", "Tunja, Boyacá", "Iza, Boyacá", "Del Llano a la Sierra" };
-
-    static final int ORO = 0xFFD4AD62, CREMA = 0xFFF6ECDC, MARCO = 0xFFF3E7D2, NOCHE = 0xFF1A060D;
+    static final int ORO = 0xFFD4AD62, CREMA = 0xFFF6ECDC, MARCO = 0xFFFAF3E6, NOCHE = 0xFF1A060D, TINTA = 0xFF7A2A3D;
 
     private Cuenta() {}
 
@@ -38,7 +34,7 @@ final class Cuenta {
     /** Lo que queda del día de cuenta en curso, en ms (para horas, minutos y segundos). */
     static long resto(long ahora) { return META - dias(ahora) * DIA - ahora; }
     static boolean esHoy(long ahora) { return Instant.ofEpochMilli(ahora).atZone(BOGOTA).toLocalDate().equals(DIA_META); }
-    /** Parte de la espera ya pasada, de 0 a 1; avanza cada media hora, como el avión. */
+    /** Parte de la espera ya pasada, de 0 a 1; avanza cada media hora, como el avión del widget. */
     static float avance(long ahora) {
         long tramo = Math.floorDiv(ahora, MEDIA_HORA) * MEDIA_HORA;
         return Math.max(0f, Math.min(1f, (float) (tramo - SALIDA) / (META - SALIDA)));
@@ -49,29 +45,26 @@ final class Cuenta {
         if (a >= 1f) return 100;
         return Math.max(1, Math.min(99, Math.round(a * 100)));
     }
-    static int foto(long ahora) { return (int) (Math.floorDiv(ahora, MEDIA_HORA) % FOTOS.length); }
+    static int indiceFoto(long ahora, int total) { return (int) (Math.floorDiv(ahora, MEDIA_HORA) % Math.max(1, total)); }
     static long proximaMediaHora(long ahora) { return (Math.floorDiv(ahora, MEDIA_HORA) + 1) * MEDIA_HORA + 1000; }
 
-    // La ruta: un arco punteado de Santa Cruz a Tunja, el tramo recorrido en oro y el avión donde va la espera.
+    // ── La ruta, en unidades de 300 x 100 ──
     private static final float[] A = { 16, 84 }, B = { 150, -14 }, C = { 284, 84 };
     private static final float[][] AVION = { {0,-10},{1.6f,-8},{1.6f,-3},{10,2},{10,4},{1.6f,1.5f},{1.6f,6},{4.5f,8.5f},{4.5f,10},{0,9},
             {-4.5f,10},{-4.5f,8.5f},{-1.6f,6},{-1.6f,1.5f},{-10,4},{-10,2},{-1.6f,-3},{-1.6f,-8} };
 
     private static float q(float t, int i) { return (1 - t) * (1 - t) * A[i] + 2 * (1 - t) * t * B[i] + t * t * C[i]; }
 
-    static Bitmap ruta(float hecho, int ancho) {
-        float k = ancho / 300f;
-        Bitmap bmp = Bitmap.createBitmap(ancho, Math.round(100 * k), Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(bmp);
-        c.scale(k, k);
+    /** Dibuja la ruta: el arco punteado, el tramo hecho en oro y el avión. `pulso` (0 a 1) agranda el halo del avión. */
+    static void dibujarRuta(Canvas c, float hecho, float pulso) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
+        p.setColor(ORO);
 
         Path arco = new Path();
         arco.moveTo(A[0], A[1]);
         arco.quadTo(B[0], B[1], C[0], C[1]);
-        p.setColor(ORO);
         p.setAlpha(115);
         p.setStrokeWidth(1.5f);
         p.setPathEffect(new DashPathEffect(new float[] { 2, 7 }, 0));
@@ -81,7 +74,7 @@ final class Cuenta {
         if (hecho > 0) {
             Path recorrido = new Path();
             recorrido.moveTo(A[0], A[1]);
-            for (int i = 1; i <= 30; i++) { float t = hecho * i / 30f; recorrido.lineTo(q(t, 0), q(t, 1)); }
+            for (int i = 1; i <= 40; i++) { float t = hecho * i / 40f; recorrido.lineTo(q(t, 0), q(t, 1)); }
             p.setAlpha(255);
             p.setStrokeWidth(2.5f);
             c.drawPath(recorrido, p);
@@ -97,7 +90,7 @@ final class Cuenta {
         }
 
         float px = q(hecho, 0), py = q(hecho, 1);
-        f.setColor(ORO); f.setAlpha(36); c.drawCircle(px, py, 26, f);
+        f.setColor(ORO); f.setAlpha(Math.round(40 * (1 - pulso))); c.drawCircle(px, py, 20 + 14 * pulso, f);
         f.setAlpha(56); c.drawCircle(px, py, 19, f);
         f.setColor(NOCHE); f.setAlpha(255); c.drawCircle(px, py, 15, f);
         p.setAlpha(255); p.setStrokeWidth(1.2f); c.drawCircle(px, py, 15, p);
@@ -116,34 +109,60 @@ final class Cuenta {
         f.setColor(CREMA);
         c.drawPath(avion, f);
         c.restore();
+    }
+
+    static Bitmap ruta(float hecho, int ancho) {
+        float k = ancho / 300f;
+        Bitmap bmp = Bitmap.createBitmap(ancho, Math.round(100 * k), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        c.scale(k, k);
+        dibujarRuta(c, hecho, 0.4f);
         return bmp;
     }
 
-    /** La foto entera, en un marco crema de su misma forma: nunca se recorta. */
-    static Bitmap fotoEnMarco(Context ctx, int indice, int ladoMayor) {
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inScaled = false;
-        Bitmap original = BitmapFactory.decodeResource(ctx.getResources(), FOTOS[indice], o);
-        float escala = Math.min(1f, (float) ladoMayor / Math.max(original.getWidth(), original.getHeight()));
-        int w = Math.max(1, Math.round(original.getWidth() * escala)), h = Math.max(1, Math.round(original.getHeight() * escala));
-        int borde = Math.max(6, ladoMayor / 60);
-        float radio = ladoMayor / 28f;
+    /**
+     * La foto entera como polaroid: marco crema de su misma forma, con más margen abajo para su nota,
+     * un poco inclinada y con una sombra suave. Nunca se recorta.
+     */
+    static Bitmap polaroid(Context ctx, Fotos.Foto foto, int lado, float giro) {
+        Bitmap original = Fotos.cargar(ctx, foto, lado);
+        int w = original.getWidth(), h = original.getHeight();
+        float borde = Math.max(6, lado * 0.04f), pie = borde * 3.6f, radio = borde * 0.5f;
+        float fw = w + 2 * borde, fh = h + borde + pie;
 
-        Bitmap bmp = Bitmap.createBitmap(w + 2 * borde, h + 2 * borde, Bitmap.Config.ARGB_8888);
+        double rad = Math.toRadians(Math.abs(giro));
+        float sombra = borde * 1.4f;
+        int bw = (int) Math.ceil(fw * Math.cos(rad) + fh * Math.sin(rad) + 2 * sombra);
+        int bh = (int) Math.ceil(fw * Math.sin(rad) + fh * Math.cos(rad) + 2 * sombra);
+        Bitmap bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
+        c.translate(bw / 2f, bh / 2f);
+        c.rotate(giro);
+        c.translate(-fw / 2f, -fh / 2f);
+
         Paint marco = new Paint(Paint.ANTI_ALIAS_FLAG);
         marco.setColor(MARCO);
-        c.drawRoundRect(new RectF(0, 0, bmp.getWidth(), bmp.getHeight()), radio + borde, radio + borde, marco);
+        marco.setShadowLayer(sombra * 0.8f, 0, sombra * 0.35f, 0x66000000);
+        c.drawRoundRect(new RectF(0, 0, fw, fh), radio * 2, radio * 2, marco);
 
-        Paint foto = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         BitmapShader shader = new BitmapShader(original, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-        Matrix m = new Matrix();
-        m.setScale(escala, escala);
-        m.postTranslate(borde, borde);
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        m.setTranslate(borde, borde);
         shader.setLocalMatrix(m);
-        foto.setShader(shader);
-        c.drawRoundRect(new RectF(borde, borde, borde + w, borde + h), radio, radio, foto);
+        p.setShader(shader);
+        c.drawRoundRect(new RectF(borde, borde, borde + w, borde + h), radio, radio, p);
+
+        TextPaint t = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        t.setColor(TINTA);
+        t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+        t.setTextSize(pie * 0.42f);
+        t.setTextAlign(Paint.Align.CENTER);
+        CharSequence nota = TextUtils.ellipsize(foto.nota, t, fw - 2 * borde, TextUtils.TruncateAt.END);
+        c.drawText(nota.toString(), fw / 2f, borde + h + pie * 0.62f, t);
         original.recycle();
         return bmp;
     }
+
+    static float giroDe(int indice) { return indice % 2 == 0 ? -2.5f : 2f; }
 }

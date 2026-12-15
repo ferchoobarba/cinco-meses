@@ -11,7 +11,9 @@ import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 
-/** El widget: la ruta y la cuenta a la izquierda, la foto a la derecha. Se renueva cada media hora. */
+import java.util.List;
+
+/** El widget: la ruta y la cuenta a la izquierda, la foto como polaroid a la derecha. Se renueva cada media hora. */
 public class ProximaWidget extends AppWidgetProvider {
     static final String TICK = "com.cincomeses.proxima.TICK";
 
@@ -49,9 +51,12 @@ public class ProximaWidget extends AppWidgetProvider {
     private static RemoteViews vista(Context ctx, long ahora) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget);
         v.setImageViewBitmap(R.id.ruta, Cuenta.ruta(Cuenta.avance(ahora), 480));
-        int f = Cuenta.foto(ahora);
-        v.setImageViewBitmap(R.id.foto, Cuenta.fotoEnMarco(ctx, f, 560));
-        v.setContentDescription(R.id.foto, "Foto: " + Cuenta.LUGARES[f]);
+
+        List<Fotos.Foto> fotos = Fotos.todas(ctx);
+        int i = Cuenta.indiceFoto(ahora, fotos.size());
+        Fotos.Foto f = fotos.get(i);
+        v.setImageViewBitmap(R.id.foto, Cuenta.polaroid(ctx, f, 440, Cuenta.giroDe(i)));
+        v.setContentDescription(R.id.foto, "Foto: " + f.nota);
 
         if (Cuenta.contando(ahora)) {
             long d = Cuenta.dias(ahora);
