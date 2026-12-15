@@ -1,0 +1,4 @@
+Hazme un widget de Android para mi pantalla de inicio. Ya está diseñado y probado: descarga y usa exactamente estos dos archivos, sin rediseñar ni cambiar nada (ni colores, ni textos, ni fechas, ni fotos). Solo compruébalos y publícalos para que yo lo agregue a mi pantalla de inicio.
+
+widget.js: https://raw.githubusercontent.com/ferchoobarba/cinco-meses/fernandobarba/vigilant-keller-b0zurw/widget/widget.js
+widget.json: https://raw.githubusercontent.com/ferchoobarba/cinco-meses/fernandobarba/vigilant-keller-b0zurw/widget/widget.json
