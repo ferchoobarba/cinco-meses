@@ -1,11 +1,12 @@
 // Próxima función: a la izquierda la ruta de vuelo Santa Cruz → Tunja y la cuenta regresiva al 1 de febrero de 2027,
-// a la derecha las fotos del repositorio, una nueva cada media hora. Paleta de "Cinco meses".
+// a la derecha las fotos del repositorio, una nueva cada media hora, enteras en un marco de su propia forma. Paleta de "Cinco meses".
 const M = Modifier, { Normal, Medium, SemiBold, Bold } = FontWeight, middle = Alignment.CenterVertically, center = Alignment.CenterHorizontally;
 const K = { ink: "#F6ECDC", soft: "#D9C6AE", gold: "#D4AD62", paper: "#F3E7D2", rose: "#EF8FB0" };
 const GROUND = Brush.verticalGradient(["#4A1424", "#1A060D"]), SERIF = FontFamily.Serif;
 const fade = (c, a) => Color(c).copy({ alpha: a });
 const BOG = "America/Bogota", META = Date.parse("2027-02-01T00:00:00-05:00"), SALIDA = Date.parse("2026-06-24T11:00:00-05:00"), HALF = 1800000;
 const FOTOS = ["Tunja, Boyacá", "Tunja, Boyacá", "De viaje", "Puente de Boyacá", "De viaje", "Lago de Tota, Boyacá", "Tunja, Boyacá", "Iza, Boyacá", "Del Llano a la Sierra"];
+const RATIO = [9 / 16, 16 / 9, 3 / 4, 9 / 16, 16 / 9, 3 / 4, 3 / 4, 3 / 4, 16 / 9];   // width / height of each photo, so none is cut
 const fotoUrl = i => "https://raw.githubusercontent.com/ferchoobarba/cinco-meses/main/fotos/" + (i + 1) + ".jpg";
 
 // DATES, from start.js as they are
@@ -67,9 +68,16 @@ const camino = s => Column(M.fillMaxWidth(), { verticalArrangement: Arrangement.
   LinearProgressIndicator(M.fillMaxWidth().height(4), { during: [SALIDA, META], color: K.gold, trackColor: fade(K.gold, 0.22) }),
   say(s.counting ? s.pct + "% del camino" : "Llegamos", 13, Normal, K.soft));
 
-// The photo, framed in cream like the page's.
-const foto = (s, pw, ph) => Box(M.size(pw, ph).background(K.paper, RoundedCornerShape(14)).padding(5),
-  Image(fotoUrl(s.foto), M.size(pw - 10, ph - 10).clip(RoundedCornerShape(10)), { contentScale: ContentScale.Crop, contentDescription: "Foto: " + FOTOS[s.foto] }));
+// The photo, whole: a cream frame in the photo's own shape, as large as the room lets it be, centered; its place under it where there is room.
+const foto = (s, bw, bh) => {
+  const r = RATIO[s.foto], name = FOTOS[s.foto], fitsName = name.length * 13 * 0.6 <= bw;
+  const cap = fitsName && bh - 10 - (bw - 10) / r >= 28, room = bh - (cap ? 26 : 0);
+  const iw = Math.floor(Math.min(bw - 10, (room - 10) * r)), ih = Math.floor(iw / r);
+  return Column(M.size(bw, bh), { verticalArrangement: Arrangement.spacedBy(8, Alignment.CenterVertically), horizontalAlignment: center },
+    Box(M.size(iw + 10, ih + 10).background(K.paper, RoundedCornerShape(12)).padding(5),
+      Image(fotoUrl(s.foto), M.size(iw, ih).clip(RoundedCornerShape(8)), { contentScale: ContentScale.Crop, contentDescription: "Foto: " + name })),
+    cap ? say(name, 13, Medium, K.soft, M, { textAlign: TextAlign.Center }) : null);
+};
 
 widget = {
   initialState: {}, refreshMinutes: 360,
@@ -80,17 +88,31 @@ widget = {
   render(ctx) {
     const W = ctx.width, H = ctx.height, f = ctx.size, E = 16, s = estado(ctx.now), w = W - 2 * E, h = H - 2 * E;
     const root = content => Surface({ color: GROUND, contentColor: K.ink }, content);
-    if (f === "wide" || f === "large") {   // the count on the left (60%), the photo on the right (40%)
-      const pw = Math.round((w - 14) * 0.4), tw = w - 14 - pw, large = f === "large", flat = h < 110;
-      const routeRoom = h - (large ? 20 + 16 + 17 + 64 * 1.2 + 34 + 36 + 6 * 8 : 16 + 48 * 1.2 + 24 + 4 * 8);
+    if (f === "wide" || f === "large") {   // the count on the left, the photo on the right: 40% for a portrait, half for a landscape
+      const pw = Math.round((w - 14) * (RATIO[s.foto] > 1 ? 0.5 : 0.4)), tw = w - 14 - pw, large = f === "large", flat = h < 110, short = h < 150;
+      const most = large ? 64 : flat ? 28 : short ? 40 : 48, clock = large ? 28 : flat ? 15 : short ? 17 : 20, labels = large || !short;
+      const routeRoom = h - (large ? 20 + 16 + 17 + 64 * 1.2 + 34 + 36 + 6 * 8 : 16 + most * 1.2 + clock * 1.2 + (labels ? 18 : 0) + 4 * 6);
+      const named = routeRoom >= (large ? 26 : 80);
+      if (large && RATIO[s.foto] > 1 && h >= 380) {   // a landscape photo in a high cell: across the top, whole; the route and the count under it
+        const fh = Math.min(Math.round(h * 0.42), Math.round((w - 10) / RATIO[s.foto] + 10));
+        return root(Column(M.fillMaxSize().padding(E), { verticalArrangement: Arrangement.spacedBy(8) },
+          Row(M.fillMaxWidth(), { verticalAlignment: Alignment.Bottom },
+            say("Próxima función", 17, SemiBold, K.gold, M.weight(1)), say(w >= 320 ? "1 de febrero de 2027" : "1 feb 2027", 13, Normal, K.soft)),
+          foto(s, w, fh),
+          ruta(s, M.weight(1).fillMaxWidth()),
+          places(w, w >= 260),
+          Row(M.fillMaxWidth(), { verticalAlignment: Alignment.Bottom, horizontalArrangement: Arrangement.spacedBy(12) },
+            Box(M.weight(1), dias(s, 56, w >= 300)), reloj(s, 24, true, 140)),
+          camino(s)));
+      }
       return root(Row(M.fillMaxSize().padding(E), { horizontalArrangement: Arrangement.spacedBy(14) },
         Column(M.weight(1).fillMaxHeight(), { verticalArrangement: Arrangement.spacedBy(large ? 8 : 6) },
-          flat ? null : Row(M.fillMaxWidth(), { verticalAlignment: middle }, say("Próxima función", large && tw >= 150 ? 17 : 13, SemiBold, K.gold, M.weight(1))),
+          flat ? null : say(tw >= 112 ? "Próxima función" : "1 de febrero", large && tw >= 150 ? 17 : 13, SemiBold, K.gold),
           large ? say(tw >= 165 ? "1 de febrero de 2027" : "1 de febrero", 13, Normal, K.soft) : null,
-          !flat && routeRoom >= 26 ? ruta(s, M.weight(1).fillMaxWidth()) : Spacer(M.weight(1)),
-          large && routeRoom >= 26 ? places(tw, tw >= 200) : null,
-          dias(s, large ? 64 : flat ? 28 : 48, large && tw >= 190),
-          reloj(s, large ? 28 : flat ? 15 : 20, large || h >= 150, tw),
+          !flat && routeRoom >= 24 ? ruta(s, M.weight(1).fillMaxWidth()) : Spacer(M.weight(1)),
+          named && tw >= 120 ? places(tw, large && tw >= 200) : null,
+          dias(s, most, large && tw >= 190),
+          reloj(s, clock, labels, tw),
           large ? camino(s) : null),
         foto(s, pw, h)));
     }
