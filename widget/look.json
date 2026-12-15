@@ -1,0 +1,12 @@
+{"level": 3, "use": "personal",
+ "core": "días que faltan hasta el 1 de febrero de 2027 (reencuentro en Tunja, Colombia), horas al final, cuánto de la espera ya pasó desde el 24 de junio de 2026",
+ "asked": "replicar la paleta y la temática que ya tiene la página: vino, oro y crema, letra serif, boleto de cine 'Próxima función', bonito para Android",
+ "theme": "viaje a Colombia, reencuentro",
+ "manner": "el look de la página: fondo vino con oro y crema, tipografía serif, boleto de cine 'Próxima función · Admite dos'",
+ "build": "holidays",
+ "ideas": [
+  {"name": "Boleto de función", "body": "count: un boleto crema sobre fondo vino, el número de días grande dentro", "move": "tag", "holds": "el boleto lleva los días, su talón la fecha y la sala", "own": true, "ground": "#3B0F1C, #F3E7D2, #D4AD62, #5A1A2C; noche #14060A", "rows": "sin filas", "fit": 5, "calm": false},
+  {"name": "Ruta al reencuentro", "body": "level: días grandes y una ruta punteada de Santa Cruz a Tunja con el avión en el punto de avance", "move": "lane", "holds": "la ruta llena muestra la parte de la espera ya pasada", "own": true, "ground": "#3B0F1C, #D4AD62, #F3E7D2, #5A1A2C; noche #14060A", "rows": "sin filas", "fit": 4, "calm": false},
+  {"name": "Días en puntos", "body": "count: días grandes y una rejilla de puntos, uno por día de la espera", "move": "dots", "holds": "puntos oro ya pasados, crema los que faltan", "own": true, "ground": "#3B0F1C, #D4AD62, #F3E7D2; noche #14060A", "rows": "sin filas", "fit": 3, "calm": false},
+  {"name": "Solo el número", "body": "count: número de días en oro sobre vino y la fecha", "move": "digits", "holds": "el número los días", "own": true, "ground": "#3B0F1C, #D4AD62, #F3E7D2; noche #14060A", "rows": "sin filas", "fit": 3, "calm": true}
+ ]}
