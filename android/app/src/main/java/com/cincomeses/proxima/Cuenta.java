@@ -190,5 +190,107 @@ final class Cuenta {
         return bmp;
     }
 
+    /**
+     * Una nota como tarjeta de papel: con foto, la foto entera arriba y el mensaje debajo; sin foto,
+     * papel de renglones con el mensaje grande. Firmada con su nombre y un corazón, inclinada y con sombra.
+     */
+    static Bitmap nota(Context ctx, Notas.Nota n, int lado, float giro) {
+        float W = lado, pad = W * 0.07f;
+        Bitmap foto = null;
+        if (n.foto != null) {
+            Fotos.Foto f = new Fotos.Foto(0, n.archivo(ctx), "", "");
+            if (f.archivo.exists()) foto = Fotos.cargar(ctx, f, lado);
+        }
+        float anchoTexto = W - 2 * pad, fw = 0, fh = 0;
+        if (foto != null) {
+            float k = Math.min(anchoTexto / foto.getWidth(), W * 1.05f / foto.getHeight());
+            fw = foto.getWidth() * k; fh = foto.getHeight() * k;
+        }
+        boolean hayTexto = n.texto != null && !n.texto.trim().isEmpty();
+        float cajaTexto = foto == null ? W * 0.56f : hayTexto ? W * 0.3f : 0;
+        float cabeza = foto == null ? pad * 1.9f : 0, firma = pad * 1.5f;
+        float H = pad + cabeza + (foto != null ? fh + pad * 0.6f : 0) + cajaTexto + firma + pad * 0.3f;
+
+        double rad = Math.toRadians(Math.abs(giro));
+        float sombra = pad * 0.9f;
+        int bw = (int) Math.ceil(W * Math.cos(rad) + H * Math.sin(rad) + 2 * sombra);
+        int bh = (int) Math.ceil(W * Math.sin(rad) + H * Math.cos(rad) + 2 * sombra);
+        Bitmap bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        c.translate(bw / 2f, bh / 2f);
+        c.rotate(giro);
+        c.translate(-W / 2f, -H / 2f);
+
+        Paint papel = new Paint(Paint.ANTI_ALIAS_FLAG);
+        papel.setColor(MARCO);
+        papel.setShadowLayer(sombra * 0.6f, 0, sombra * 0.3f, 0x66000000);
+        c.drawRoundRect(new RectF(0, 0, W, H), pad * 0.35f, pad * 0.35f, papel);
+
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        float y = pad;
+        TextPaint t = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        t.setColor(TINTA);
+        if (foto == null) {
+            // Cabecera: corazón y «Nota de …», con un filo rojo como de sobre.
+            Corazon.dibujar(c, pad + pad * 0.45f, y + pad * 0.55f, pad * 0.95f, 255, true, p);
+            t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+            t.setTextSize(pad * 0.75f);
+            t.setLetterSpacing(0.08f);
+            c.drawText(("NOTA DE " + n.deQuien()).toUpperCase(), pad * 2.2f, y + pad * 0.82f, t);
+            t.setLetterSpacing(0f);
+            p.setColor(0x337A2A3D);
+            c.drawRect(pad, y + cabeza - pad * 0.55f, W - pad, y + cabeza - pad * 0.5f, p);
+            y += cabeza;
+            // Renglones.
+            p.setColor(0x1F7A2A3D);
+            for (float r = y + cajaTexto / 5f; r < y + cajaTexto; r += cajaTexto / 5f) c.drawRect(pad, r, W - pad, r + Math.max(1, pad * 0.03f), p);
+        } else {
+            float x = (W - fw) / 2f;
+            BitmapShader sh = new BitmapShader(foto, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.setScale(fw / foto.getWidth(), fh / foto.getHeight());
+            m.postTranslate(x, y);
+            sh.setLocalMatrix(m);
+            p.setShader(sh);
+            c.drawRoundRect(new RectF(x, y, x + fw, y + fh), pad * 0.2f, pad * 0.2f, p);
+            p.setShader(null);
+            y += fh + pad * 0.6f;
+            foto.recycle();
+        }
+
+        if (cajaTexto > 0) {
+            t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+            String texto = hayTexto ? "“" + n.texto.trim() + "”" : "";
+            float tam = W * (foto == null ? 0.085f : 0.06f);
+            android.text.StaticLayout capa;
+            do {
+                t.setTextSize(tam);
+                capa = android.text.StaticLayout.Builder.obtain(texto, 0, texto.length(), t, Math.round(anchoTexto))
+                        .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setLineSpacing(0, 1.12f).build();
+                tam *= 0.92f;
+            } while (capa.getHeight() > cajaTexto && tam > W * 0.032f);
+            if (capa.getHeight() > cajaTexto) {
+                capa = android.text.StaticLayout.Builder.obtain(texto, 0, texto.length(), t, Math.round(anchoTexto))
+                        .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setLineSpacing(0, 1.12f)
+                        .setMaxLines(Math.max(1, (int) (cajaTexto / (capa.getHeight() / (float) capa.getLineCount()))))
+                        .setEllipsize(TextUtils.TruncateAt.END).build();
+            }
+            c.save();
+            c.translate(pad, y + (cajaTexto - capa.getHeight()) / 2f);
+            capa.draw(c);
+            c.restore();
+            y += cajaTexto;
+        }
+
+        t.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+        t.setTextSize(pad * 0.8f);
+        t.setTextAlign(Paint.Align.RIGHT);
+        String quien = "— " + n.deQuien();
+        float xf = W - pad - pad * 0.9f;
+        c.drawText(quien, xf, y + firma * 0.62f, t);
+        Corazon.dibujar(c, W - pad - pad * 0.3f, y + firma * 0.62f - pad * 0.26f, pad * 0.7f, 255, true, p);
+        return bmp;
+    }
+
     static float giroDe(int indice) { return indice % 2 == 0 ? -2.5f : 2f; }
 }

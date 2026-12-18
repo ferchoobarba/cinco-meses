@@ -26,6 +26,8 @@ import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.view.animation.PathInterpolator;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -43,7 +45,8 @@ import java.util.concurrent.Executors;
 
 /** Una sola pantalla: la cuenta en vivo, la ruta con el avión, la foto del momento con su frase y nuestras fotos. */
 public class MainActivity extends Activity {
-    private static final int ELEGIR_FOTOS = 7, COLUMNAS = 3;
+    private static final int ELEGIR_FOTOS = 7, ELEGIR_FOTO_NOTA = 8, PERMISO_AVISOS = 9, COLUMNAS = 3;
+    private static final long REVISAR_BUZON = 20_000;
     private static final long CAMBIO_FOTO = 7000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -74,6 +77,18 @@ public class MainActivity extends Activity {
     private BarraView barra;
     private CieloView cielo;
     private ValueAnimator flotar, brillo;
+
+    // Nuestras notas
+    private View notaNueva, sinEnlace, conEnlace;
+    private ImageView notaNuevaImg, fotoNotaVista;
+    private TextView notaNuevaDe, notaNuevaCuando, estadoEnlace, codigoInfo, quitarFoto;
+    private EditText miNombre, textoNota;
+    private LinearLayout historial;
+    private TextView[] chips;
+    private Button enviarNota;
+    private Bitmap fotoParaNota;
+    private String dura = Notas.DIA, notaMostrada;
+    private boolean enviando, visible;
     private LinearLayout galeria;
     private ScrollView scroll;
     private View momento;
@@ -86,6 +101,19 @@ public class MainActivity extends Activity {
         @Override public void run() {
             pintar();
             handler.postDelayed(this, 1000 - System.currentTimeMillis() % 1000);
+        }
+    };
+    private final Runnable buzon = new Runnable() {
+        @Override public void run() {
+            if (Enlace.conectado(MainActivity.this)) fondo.execute(() -> {
+                int nuevas = Notas.sincronizar(MainActivity.this);
+                handler.post(() -> {
+                    if (isDestroyed()) return;
+                    pintarNotas();
+                    if (nuevas > 0) { recargar(actual); scroll.smoothScrollTo(0, 0); }
+                });
+            });
+            handler.postDelayed(this, REVISAR_BUZON);
         }
     };
     private final Runnable pasar = new Runnable() {
@@ -132,6 +160,8 @@ public class MainActivity extends Activity {
         presionable(agregarFotos);
         prepararDeslizar();
 
+        prepararNotas();
+
         long ahora = System.currentTimeMillis();
         mensaje.setText(MENSAJES[(int) Math.floorMod(Cuenta.dias(ahora), (long) MENSAJES.length)]);
         brillar();
@@ -149,6 +179,14 @@ public class MainActivity extends Activity {
         if (brillo != null) brillo.resume();
         handler.post(tic);
         handler.postDelayed(pasar, CAMBIO_FOTO);
+        visible = true;
+        NotasJob.programar(this);
+        pintarNotas();
+        handler.post(buzon);
+        if (getIntent().getBooleanExtra("notas", false)) {
+            getIntent().removeExtra("notas");
+            handler.postDelayed(() -> scroll.smoothScrollTo(0, 0), 400);
+        }
     }
 
     @Override
@@ -156,8 +194,16 @@ public class MainActivity extends Activity {
         super.onPause();
         handler.removeCallbacks(tic);
         handler.removeCallbacks(pasar);
+        handler.removeCallbacks(buzon);
+        visible = false;
         if (flotar != null) flotar.pause();
         if (brillo != null) brillo.pause();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
     }
 
     @Override
@@ -374,6 +420,308 @@ public class MainActivity extends Activity {
         handler.postDelayed(pasar, CAMBIO_FOTO * 2);
     }
 
+    // ── Nuestras notas ──
+    private void prepararNotas() {
+        notaNueva = findViewById(R.id.notaNueva);
+        notaNuevaImg = findViewById(R.id.notaNuevaImg);
+        notaNuevaDe = findViewById(R.id.notaNuevaDe);
+        notaNuevaCuando = findViewById(R.id.notaNuevaCuando);
+        estadoEnlace = findViewById(R.id.estadoEnlace);
+        sinEnlace = findViewById(R.id.sinEnlace);
+        conEnlace = findViewById(R.id.conEnlace);
+        miNombre = findViewById(R.id.miNombre);
+        textoNota = findViewById(R.id.textoNota);
+        fotoNotaVista = findViewById(R.id.fotoNotaVista);
+        quitarFoto = findViewById(R.id.quitarFoto);
+        historial = findViewById(R.id.historial);
+        codigoInfo = findViewById(R.id.codigoInfo);
+        enviarNota = findViewById(R.id.enviarNota);
+        chips = new TextView[] { findViewById(R.id.duraHora), findViewById(R.id.duraDia), findViewById(R.id.duraVista) };
+        String[] duras = { Notas.HORA, Notas.DIA, Notas.VISTA };
+        for (int i = 0; i < chips.length; i++) {
+            final String d = duras[i];
+            chips[i].setOnClickListener(v -> { dura = d; marcarChips(); });
+            presionable(chips[i]);
+        }
+        marcarChips();
+        fotoNotaVista.setClipToOutline(true);
+        miNombre.setText(Enlace.miNombre(this));
+
+        View crear = findViewById(R.id.crearCodigo), usar = findViewById(R.id.usarCodigo), foto = findViewById(R.id.fotoNota);
+        crear.setOnClickListener(v -> crearCodigo());
+        usar.setOnClickListener(v -> usarCodigo());
+        foto.setOnClickListener(v -> elegirFotoNota());
+        enviarNota.setOnClickListener(v -> enviarNota());
+        View.OnClickListener quitar = v -> ponerFotoNota(null);
+        quitarFoto.setOnClickListener(quitar);
+        fotoNotaVista.setOnClickListener(quitar);
+        for (View v : new View[] { crear, usar, foto, enviarNota }) presionable(v);
+        codigoInfo.setOnClickListener(v -> compartirCodigo(Enlace.codigo(this)));
+        codigoInfo.setOnLongClickListener(v -> { desconectar(); return true; });
+        Notas.crearCanal(this);
+    }
+
+    private void marcarChips() {
+        String[] duras = { Notas.HORA, Notas.DIA, Notas.VISTA };
+        for (int i = 0; i < chips.length; i++) {
+            boolean si = duras[i].equals(dura);
+            chips[i].setSelected(si);
+            chips[i].setTextColor(si ? Cuenta.ORO : 0xFFD9C6AE);
+        }
+    }
+
+    private String nombreEscrito() {
+        String n = miNombre.getText().toString().trim();
+        if (n.isEmpty()) {
+            miNombre.requestFocus();
+            miNombre.animate().translationX(18).setDuration(60).withEndAction(() ->
+                    miNombre.animate().translationX(0).setDuration(400).setInterpolator(new OvershootInterpolator(6f)).start()).start();
+            Toast.makeText(this, "Primero escribe tu nombre ♥", Toast.LENGTH_SHORT).show();
+            return null;
+        }
+        return n;
+    }
+
+    private void crearCodigo() {
+        String nombre = nombreEscrito();
+        if (nombre == null) return;
+        String codigo = Enlace.nuevoCodigo();
+        Enlace.conectar(this, codigo, nombre);
+        conectado();
+        TextView t = new TextView(this);
+        t.setText(codigo);
+        t.setTextSize(28);
+        t.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD));
+        t.setTextColor(Cuenta.ORO);
+        t.setLetterSpacing(0.08f);
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setTextIsSelectable(true);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        t.setPadding(pad, pad, pad, pad / 2);
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Su código de pareja")
+                .setMessage("Envíaselo a tu amor. En su app, en «Nuestras notas», toca «Ya tengo un código» y lo escribe. Guárdenlo solo entre ustedes.")
+                .setView(t)
+                .setPositiveButton("Compartir", (d, w) -> compartirCodigo(codigo))
+                .setNegativeButton("Listo", null)
+                .show();
+    }
+
+    private void compartirCodigo(String codigo) {
+        if (codigo == null) return;
+        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, "♥ Nuestro código para «Un día menos»: " + codigo + "\nÁbrela, ve a «Nuestras notas» → «Ya tengo un código» y escríbelo.");
+        startActivity(Intent.createChooser(i, "Enviar el código"));
+    }
+
+    private void usarCodigo() {
+        String nombre = nombreEscrito();
+        if (nombre == null) return;
+        EditText campo = new EditText(this);
+        campo.setHint("XXXX-XXXX-XXXX");
+        campo.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        campo.setTextSize(22);
+        campo.setGravity(android.view.Gravity.CENTER);
+        FrameLayout caja = new FrameLayout(this);
+        int pad = Math.round(22 * getResources().getDisplayMetrics().density);
+        caja.setPadding(pad, pad / 2, pad, 0);
+        caja.addView(campo);
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Escribe su código")
+                .setMessage("El que te mandó tu amor desde su app.")
+                .setView(caja)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Conectar ♥", (d, w) -> {
+                    String codigo = Enlace.limpiar(campo.getText().toString());
+                    if (codigo == null) { Toast.makeText(this, "El código tiene 12 letras y números", Toast.LENGTH_LONG).show(); return; }
+                    Enlace.conectar(this, codigo, nombre);
+                    Notas.saludar(this);
+                    conectado();
+                    Toast.makeText(this, "¡Conectados! ♥", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    private void conectado() {
+        NotasJob.programar(this);
+        pedirPermisoAvisos();
+        pintarNotas();
+        handler.removeCallbacks(buzon);
+        handler.post(buzon);
+        conEnlace.setAlpha(0f);
+        conEnlace.setTranslationY(40f);
+        conEnlace.animate().alpha(1f).translationY(0f).setDuration(700).setInterpolator(SUAVE).start();
+    }
+
+    private void desconectar() {
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("¿Desconectar?")
+                .setMessage("Dejarás de recibir sus notas en este teléfono. Las que ya llegaron se quedan.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Desconectar", (d, w) -> { Enlace.desconectar(this); NotasJob.programar(this); pintarNotas(); })
+                .show();
+    }
+
+    private void pedirPermisoAvisos() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, PERMISO_AVISOS);
+    }
+
+    private void elegirFotoNota() {
+        Intent i;
+        if (Build.VERSION.SDK_INT >= 33) i = new Intent(MediaStore.ACTION_PICK_IMAGES);
+        else { i = new Intent(Intent.ACTION_OPEN_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("image/*"); }
+        startActivityForResult(i, ELEGIR_FOTO_NOTA);
+    }
+
+    private void ponerFotoNota(Bitmap b) {
+        if (fotoParaNota != null && fotoParaNota != b) fotoParaNota.recycle();
+        fotoParaNota = b;
+        fotoNotaVista.setImageBitmap(b);
+        fotoNotaVista.setVisibility(b == null ? View.GONE : View.VISIBLE);
+        quitarFoto.setVisibility(b == null ? View.GONE : View.VISIBLE);
+        if (b != null) {
+            fotoNotaVista.setScaleX(0.5f); fotoNotaVista.setScaleY(0.5f);
+            fotoNotaVista.animate().scaleX(1f).scaleY(1f).setDuration(500).setInterpolator(new OvershootInterpolator(2f)).start();
+        }
+    }
+
+    private void enviarNota() {
+        if (enviando) return;
+        String texto = textoNota.getText().toString().trim();
+        if (texto.isEmpty() && fotoParaNota == null) { Toast.makeText(this, "Escribe algo o elige una foto ♥", Toast.LENGTH_SHORT).show(); return; }
+        enviando = true;
+        enviarNota.setText("Enviando…");
+        final Bitmap foto = fotoParaNota;
+        final String d = dura;
+        fondo.execute(() -> {
+            String error = null;
+            try { Notas.enviar(this, texto, foto == null ? null : foto.copy(Bitmap.Config.ARGB_8888, false), d); }
+            catch (Exception e) { error = e.getMessage() == null ? "Revisa tu internet" : e.getMessage(); }
+            final String fallo = error;
+            handler.post(() -> {
+                enviando = false;
+                enviarNota.setText("Enviar  ♥");
+                if (isDestroyed()) return;
+                if (fallo != null) { Toast.makeText(this, "No se pudo enviar: " + fallo, Toast.LENGTH_LONG).show(); return; }
+                Toast.makeText(this, "Nota enviada ♥", Toast.LENGTH_SHORT).show();
+                textoNota.setText("");
+                ponerFotoNota(null);
+                if (foto != null) { miniaturas.clear(); recargar(actual); }
+                enviarNota.setScaleX(1.08f); enviarNota.setScaleY(1.08f);
+                enviarNota.animate().scaleX(1f).scaleY(1f).setDuration(600).setInterpolator(new OvershootInterpolator(4f)).start();
+                pintarNotas();
+            });
+        });
+    }
+
+    /** Actualiza todo lo de las notas: si están conectados, la nota recibida arriba y el historial. */
+    private void pintarNotas() {
+        boolean con = Enlace.conectado(this);
+        sinEnlace.setVisibility(con ? View.GONE : View.VISIBLE);
+        conEnlace.setVisibility(con ? View.VISIBLE : View.GONE);
+        String pareja = Enlace.suNombre(this);
+        estadoEnlace.setText(con ? (pareja.isEmpty() ? "esperando a tu amor…" : "con " + pareja + " ♥") : "sin conectar");
+        if (con) codigoInfo.setText("Código " + Enlace.codigo(this) + " · toca para compartirlo · mantén presionado para desconectar");
+
+        List<Notas.Nota> todas = Notas.todas(this);
+        Notas.Nota arriba = null;
+        long ahora = System.currentTimeMillis();
+        for (Notas.Nota n : todas) if (!n.mia && (n.vigente(ahora) || !n.vista)) { arriba = n; break; }
+        if (arriba == null) {
+            notaNueva.setVisibility(View.GONE);
+            notaMostrada = null;
+        } else if (!arriba.id.equals(notaMostrada)) {
+            final Notas.Nota n = arriba;
+            notaMostrada = n.id;
+            notaNuevaDe.setText(("💌  " + n.deQuien() + " te dejó una nota").toUpperCase());
+            notaNuevaCuando.setText(cuando(n.ts));
+            fondo.execute(() -> {
+                Bitmap b = Cuenta.nota(this, n, 1000, -1.5f);
+                handler.post(() -> {
+                    if (isDestroyed()) return;
+                    notaNuevaImg.setImageBitmap(b);
+                    notaNueva.setVisibility(View.VISIBLE);
+                    notaNueva.setAlpha(0f);
+                    notaNueva.setScaleX(0.85f); notaNueva.setScaleY(0.85f);
+                    notaNueva.setRotation(-4f);
+                    notaNueva.animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setDuration(900)
+                            .setInterpolator(new OvershootInterpolator(1.4f)).start();
+                });
+            });
+        }
+        if (visible && arriba != null) fondo.execute(() -> Notas.marcarVistas(this));
+
+        historial.removeAllViews();
+        if (!con) return;
+        float dp = getResources().getDisplayMetrics().density;
+        int cuantas = 0;
+        for (Notas.Nota n : todas) {
+            if (++cuantas > 20) break;
+            LinearLayout fila = new LinearLayout(this);
+            fila.setOrientation(LinearLayout.HORIZONTAL);
+            fila.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            fila.setBackgroundResource(R.drawable.tarjeta);
+            int p = Math.round(12 * dp);
+            fila.setPadding(p, p, p, p);
+            if (n.foto != null && n.archivo(this).exists()) {
+                ImageView m = new ImageView(this);
+                m.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                m.setBackgroundResource(R.drawable.miniatura);
+                m.setClipToOutline(true);
+                m.setImageBitmap(Fotos.cargar(this, new Fotos.Foto(0, n.archivo(this), "", ""), 160));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(46 * dp), Math.round(46 * dp));
+                lp.rightMargin = p;
+                fila.addView(m, lp);
+            }
+            LinearLayout textos = new LinearLayout(this);
+            textos.setOrientation(LinearLayout.VERTICAL);
+            TextView a = new TextView(this);
+            a.setText((n.mia ? "Tú" : n.deQuien()) + "  ·  " + cuando(n.ts) + (n.mia ? (n.vista ? "  ·  Vista ♥" : "  ·  Enviada") : ""));
+            a.setTextColor(n.mia ? 0xFFD9C6AE : Cuenta.ORO);
+            a.setTextSize(12);
+            a.setTypeface(android.graphics.Typeface.SERIF);
+            TextView b = new TextView(this);
+            b.setText(n.texto.isEmpty() ? "📷 Una foto" : n.texto);
+            b.setTextColor(Cuenta.CREMA);
+            b.setTextSize(15);
+            b.setMaxLines(2);
+            b.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            b.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.ITALIC));
+            textos.addView(a);
+            textos.addView(b);
+            fila.addView(textos, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Math.round(8 * dp);
+            historial.addView(fila, lp);
+            presionable(fila);
+            fila.setOnClickListener(v -> verNota(n));
+        }
+    }
+
+    private void verNota(Notas.Nota n) {
+        fondo.execute(() -> {
+            Bitmap b = Cuenta.nota(this, n, 1000, 0f);
+            handler.post(() -> {
+                if (isDestroyed()) return;
+                ImageView v = new ImageView(this);
+                v.setAdjustViewBounds(true);
+                v.setImageBitmap(b);
+                int p = Math.round(12 * getResources().getDisplayMetrics().density);
+                v.setPadding(p, p, p, p);
+                new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setView(v).setPositiveButton("♥", null).show();
+            });
+        });
+    }
+
+    private static String cuando(long ts) {
+        long m = (System.currentTimeMillis() - ts) / 60_000;
+        if (m < 1) return "ahora";
+        if (m < 60) return "hace " + m + " min";
+        if (m < 24 * 60) return "hace " + (m / 60) + " h";
+        return new java.text.SimpleDateFormat("d MMM, HH:mm", new Locale("es")).format(new java.util.Date(ts));
+    }
+
     // ── Nuestras fotos ──
     private void recargar(int mostrarIndice) {
         fotos = Fotos.todas(this);
@@ -478,6 +826,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int pedido, int resultado, Intent datos) {
         super.onActivityResult(pedido, resultado, datos);
+        if (pedido == ELEGIR_FOTO_NOTA && resultado == RESULT_OK && datos != null && datos.getData() != null) {
+            Uri uri = datos.getData();
+            fondo.execute(() -> {
+                try {
+                    Bitmap b = Fotos.leer(this, uri, 1280);
+                    handler.post(() -> { if (!isDestroyed()) ponerFotoNota(b); });
+                } catch (Exception e) {
+                    handler.post(() -> Toast.makeText(this, "No se pudo abrir la foto", Toast.LENGTH_SHORT).show());
+                }
+            });
+            return;
+        }
         if (pedido != ELEGIR_FOTOS || resultado != RESULT_OK || datos == null) return;
         List<Uri> elegidas = new ArrayList<>();
         ClipData clip = datos.getClipData();

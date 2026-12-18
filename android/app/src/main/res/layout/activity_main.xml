@@ -93,6 +93,44 @@
             android:lineSpacingMultiplier="1.15"
             android:fontFamily="serif" />
 
+        <!-- Nota recibida: aparece arriba, como una carta recién llegada -->
+        <LinearLayout
+            android:id="@+id/notaNueva"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:background="@drawable/tarjeta"
+            android:padding="16dp"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/notaNuevaDe"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/oro"
+                android:textSize="13sp"
+                android:letterSpacing="0.12"
+                android:fontFamily="serif" />
+            <ImageView
+                android:id="@+id/notaNuevaImg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:adjustViewBounds="true"
+                android:maxHeight="460dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="Nota recibida" />
+            <TextView
+                android:id="@+id/notaNuevaCuando"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/suave"
+                android:textSize="12sp"
+                android:fontFamily="serif" />
+        </LinearLayout>
+
         <!-- La cuenta -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -291,6 +329,220 @@
                 android:textColor="@color/suave"
                 android:alpha="0.6"
                 android:textSize="11sp"
+                android:fontFamily="serif" />
+        </LinearLayout>
+
+        <!-- Nuestras notas: mandarse mensajes y fotos entre los dos teléfonos -->
+        <LinearLayout
+            android:id="@+id/notas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:orientation="horizontal"
+            android:gravity="bottom">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Nuestras notas"
+                android:textColor="@color/crema"
+                android:textSize="24sp"
+                android:fontFamily="serif" />
+            <TextView
+                android:id="@+id/estadoEnlace"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/suave"
+                android:textSize="14sp"
+                android:fontFamily="serif" />
+        </LinearLayout>
+
+        <!-- Sin conectar -->
+        <LinearLayout
+            android:id="@+id/sinEnlace"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical"
+            android:background="@drawable/tarjeta"
+            android:padding="18dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Conecta tu app con la de tu amor para dejarse notas y fotos. Lo que se manden aparece en el widget del otro, en lugar de las fotos. Todo va cifrado: solo ustedes dos pueden leerlo."
+                android:textColor="@color/crema"
+                android:textSize="14sp"
+                android:lineSpacingMultiplier="1.15"
+                android:fontFamily="serif" />
+            <EditText
+                android:id="@+id/miNombre"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/campo"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:hint="Tu nombre (así te verá: Fer, Fiho…)"
+                android:textColorHint="#99D9C6AE"
+                android:textColor="@color/crema"
+                android:textSize="15sp"
+                android:fontFamily="serif"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="20"
+                android:importantForAutofill="no" />
+            <Button
+                android:id="@+id/crearCodigo"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/boton"
+                android:stateListAnimator="@null"
+                android:text="Crear nuestro código"
+                android:textAllCaps="false"
+                android:textColor="@color/noche"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:fontFamily="serif" />
+            <Button
+                android:id="@+id/usarCodigo"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/boton_borde"
+                android:stateListAnimator="@null"
+                android:text="Ya tengo un código"
+                android:textAllCaps="false"
+                android:textColor="@color/oro"
+                android:textSize="15sp"
+                android:fontFamily="serif" />
+        </LinearLayout>
+
+        <!-- Conectados -->
+        <LinearLayout
+            android:id="@+id/conEnlace"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/tarjeta"
+                android:padding="16dp">
+                <EditText
+                    android:id="@+id/textoNota"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="96dp"
+                    android:background="@drawable/campo"
+                    android:padding="14dp"
+                    android:gravity="top|start"
+                    android:hint="Escríbele algo bonito…"
+                    android:textColorHint="#99D9C6AE"
+                    android:textColor="@color/crema"
+                    android:textSize="16sp"
+                    android:textStyle="italic"
+                    android:fontFamily="serif"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:maxLength="280"
+                    android:importantForAutofill="no" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <Button
+                        android:id="@+id/fotoNota"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:background="@drawable/boton_borde"
+                        android:stateListAnimator="@null"
+                        android:text="＋ Foto"
+                        android:textAllCaps="false"
+                        android:textColor="@color/oro"
+                        android:textSize="14sp"
+                        android:fontFamily="serif" />
+                    <ImageView
+                        android:id="@+id/fotoNotaVista"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="12dp"
+                        android:background="@drawable/miniatura"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        android:contentDescription="Foto elegida: toca para quitarla" />
+                    <TextView
+                        android:id="@+id/quitarFoto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:padding="6dp"
+                        android:text="quitar"
+                        android:textColor="@color/suave"
+                        android:textSize="12sp"
+                        android:fontFamily="serif"
+                        android:visibility="gone" />
+                </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Que se vea en su widget…"
+                    android:textColor="@color/suave"
+                    android:textSize="12sp"
+                    android:fontFamily="serif" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+                    <TextView android:id="@+id/duraHora" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1"
+                        android:background="@drawable/chip" android:gravity="center" android:text="1 hora"
+                        android:textColor="@color/crema" android:textSize="13sp" android:fontFamily="serif" />
+                    <TextView android:id="@+id/duraDia" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1"
+                        android:layout_marginStart="8dp" android:background="@drawable/chip" android:gravity="center" android:text="Todo el día"
+                        android:textColor="@color/crema" android:textSize="13sp" android:fontFamily="serif" />
+                    <TextView android:id="@+id/duraVista" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1.25"
+                        android:layout_marginStart="8dp" android:background="@drawable/chip" android:gravity="center" android:text="Hasta que la vea"
+                        android:textColor="@color/crema" android:textSize="13sp" android:fontFamily="serif" />
+                </LinearLayout>
+                <Button
+                    android:id="@+id/enviarNota"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/boton"
+                    android:stateListAnimator="@null"
+                    android:text="Enviar  ♥"
+                    android:textAllCaps="false"
+                    android:textColor="@color/noche"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:fontFamily="serif" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/historial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/codigoInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:padding="6dp"
+                android:textColor="@color/suave"
+                android:textSize="12sp"
                 android:fontFamily="serif" />
         </LinearLayout>
 

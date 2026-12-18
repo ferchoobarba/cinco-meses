@@ -93,11 +93,16 @@ final class Fotos {
 
     /** Copia una foto de la galería dentro de la app (girada como se tomó, de 1600 px como máximo). */
     static void importar(Context ctx, Uri uri, int orden) throws IOException {
+        guardar(ctx, leer(ctx, uri, 1600), orden);
+    }
+
+    /** Lee una foto elegida, derecha como se tomó y con su lado mayor de `max` píxeles como máximo. */
+    static Bitmap leer(Context ctx, Uri uri, int max) throws IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         try (InputStream in = ctx.getContentResolver().openInputStream(uri)) { BitmapFactory.decodeStream(in, null, o); }
         int mayor = Math.max(o.outWidth, o.outHeight), muestra = 1;
-        while (mayor / (muestra * 2) >= 1600) muestra *= 2;
+        while (mayor / (muestra * 2) >= max) muestra *= 2;
         o = new BitmapFactory.Options();
         o.inSampleSize = muestra;
         Bitmap b;
@@ -109,15 +114,21 @@ final class Fotos {
             int e = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
             giro = e == ExifInterface.ORIENTATION_ROTATE_90 ? 90 : e == ExifInterface.ORIENTATION_ROTATE_180 ? 180 : e == ExifInterface.ORIENTATION_ROTATE_270 ? 270 : 0;
         } catch (Exception ignorada) { }
-        float k = Math.min(1f, 1600f / Math.max(b.getWidth(), b.getHeight()));
+        float k = Math.min(1f, (float) max / Math.max(b.getWidth(), b.getHeight()));
+        if (k == 1f && giro == 0) return b;
         Matrix m = new Matrix();
         m.postScale(k, k);
         m.postRotate(giro);
         Bitmap final_ = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+        if (final_ != b) b.recycle();
+        return final_;
+    }
 
+    /** Guarda la foto entre «Nuestras fotos» (y la libera). */
+    static File guardar(Context ctx, Bitmap b, int orden) throws IOException {
         File destino = new File(carpeta(ctx), System.currentTimeMillis() + "_" + orden + ".jpg");
-        try (OutputStream out = new FileOutputStream(destino)) { final_.compress(Bitmap.CompressFormat.JPEG, 88, out); }
-        if (final_ != b) final_.recycle();
+        try (OutputStream out = new FileOutputStream(destino)) { b.compress(Bitmap.CompressFormat.JPEG, 88, out); }
         b.recycle();
+        return destino;
     }
 }
